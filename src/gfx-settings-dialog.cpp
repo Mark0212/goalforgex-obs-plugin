@@ -1183,7 +1183,7 @@ void GfxSettingsDialog::buildPages()
 	addToggle(c, QStringLiteral("TikTok LIVE chat"), QStringLiteral("Read-only, while you're live there"),
 		  &St::chatTikTok);
 	addToggle(c, QStringLiteral("TikTok likes"),
-		  QStringLiteral("One slim line above the chat: total likes, likes a minute and who's tapping"),
+		  QStringLiteral("In the TikTok status card: total likes, likes a minute and who's tapping"),
 		  &St::chatTikTokLikes, true);
 	addToggle(c, QStringLiteral("Xive chat"),
 		  QStringLiteral("Read, and reply as the GoalForgeX bot (add the bot to your Xive channel first)"),

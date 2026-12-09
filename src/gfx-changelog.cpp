@@ -50,6 +50,13 @@ struct Release {
 	int count;
 };
 
+const Note k311[] = {
+	{"❤", "TikTok likes in the TikTok card",
+	 "Your TikTok likes now sit right in the TikTok status card, next to your viewers, with likes a minute "
+	 "underneath. Hover the card to see who is tapping. The separate likes line only shows when the cards "
+	 "are switched off."},
+};
+
 const Note k310[] = {
 	{"🎞", "Twitch chat GIFs",
 	 "GIFs that Tier 2 and Tier 3 subs post in Twitch chat now show in MultiChat as the moving picture, on their "
@@ -289,6 +296,7 @@ const Note k270[] = {
 	{"⚡", "Instant", "Chat and events arrive the moment they happen."},
 };
 const Release kReleases[] = {
+	{"3.1.1", "December 2026", k311, static_cast<int>(std::size(k311))},
 	{"3.1.0", "November 2026", k310, static_cast<int>(std::size(k310))},
 	{"3.0.0", "November 2026", k300, static_cast<int>(std::size(k300))},
 	{"2.13.0", "November 2026", k2130, static_cast<int>(std::size(k2130))},

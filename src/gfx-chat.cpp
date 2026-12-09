@@ -1504,6 +1504,37 @@ void GfxChatPanel::renderStatCard(StatCard &c)
 			if (hasViewers)
 				head += QStringLiteral("&nbsp;<span style='color:#c9ced8'>· %1</span>").arg(fmtCount(v));
 		}
+		// TikTok likes this stream, right in the TikTok card (Settings → MultiChat → TikTok likes).
+		const QJsonValue likes = s.value(QStringLiteral("likes"));
+		if (c.platform == QLatin1String("tiktok") && settings().chatTikTokLikes && likes.isDouble()) {
+			const qint64 total = static_cast<qint64>(likes.toDouble());
+			const qint64 perMin = static_cast<qint64>(s.value(QStringLiteral("likesPerMin")).toDouble());
+			head += bigCards_ ? QStringLiteral("&nbsp;&nbsp;<span style='color:#ff4d7d'>❤</span>&nbsp;<b "
+							   "style='color:#ffffff;font-size:11pt'>%1</b>&nbsp;<span "
+							   "style='color:#9aa1b0;font-size:8pt'>%2</span>")
+						    .arg(fmtCount(total),
+							 total == 1 ? QStringLiteral("like") : QStringLiteral("likes"))
+					  : QStringLiteral("&nbsp;<span style='color:#ff4d7d'>❤</span>&nbsp;<span "
+							   "style='color:#c9ced8'>%1</span>")
+						    .arg(fmtCount(total));
+			if (perMin > 0) {
+				bits << QStringLiteral("❤ +%1/min").arg(fmtCount(perMin));
+				sub = bits.join(QStringLiteral(" · "));
+			}
+			tip << QStringLiteral("Likes this stream: ") + fmtCount(total);
+			tip << QStringLiteral("Likes in the last minute: ") + fmtCount(perMin);
+			const QJsonArray likers = s.value(QStringLiteral("likers")).toArray();
+			QStringList who;
+			for (qsizetype i = 0; i < likers.size(); ++i) {
+				const QJsonObject l = likers.at(i).toObject();
+				const QString liker = l.value(QStringLiteral("name")).toString().left(40);
+				const qint64 taps = static_cast<qint64>(l.value(QStringLiteral("count")).toDouble());
+				if (!liker.isEmpty())
+					who << QStringLiteral("%1 ×%2").arg(liker, fmtCount(taps));
+			}
+			if (!who.isEmpty())
+				tip << QStringLiteral("Tapping now: ") + who.join(QStringLiteral(", "));
+		}
 	} else {
 		head = bigCards_ ? QStringLiteral("<span style='color:#9aa1b0;font-weight:600'>Offline</span>")
 				 : QStringLiteral("<span style='color:#6b7280'>○</span>&nbsp;<span "
@@ -1575,13 +1606,14 @@ void GfxChatPanel::layoutCards(const QStringList &visible, int maxCols)
 	}
 }
 
-void GfxChatPanel::renderLikes()
+void GfxChatPanel::renderLikes(bool inCard)
 {
 	if (!likesBar_)
 		return;
 	const QJsonObject t = streams_.value(QStringLiteral("tiktok")).toObject();
 	const Settings &s = settings();
-	const bool on = s.chatTikTokLikes && s.chatTikTok && t.value(QStringLiteral("live")).toBool() &&
+	// inCard: the TikTok status card is on screen and already shows the likes.
+	const bool on = !inCard && s.chatTikTokLikes && s.chatTikTok && t.value(QStringLiteral("live")).toBool() &&
 			t.value(QStringLiteral("likes")).isDouble() && !short_;
 	likesBar_->setVisible(on);
 	if (!on) {
@@ -1629,7 +1661,6 @@ void GfxChatPanel::renderLikes()
 
 void GfxChatPanel::renderStats()
 {
-	renderLikes();
 	// Only connected (and switched-on) platforms get a card — no "not connected" clutter.
 	QStringList visible;
 	for (const QString &p : wantedPlatforms())
@@ -1645,6 +1676,9 @@ void GfxChatPanel::renderStats()
 	// A short dock keeps its height for the chat itself (the slim row only goes when really short).
 	const bool show = settings().chatStats && !visible.isEmpty() && (!short_ || (!big && height() >= 160));
 	stats_->setVisible(show);
+	// TikTok likes live in the TikTok status card; the separate line is only the fallback for when
+	// that card is not on screen (stats switched off, or a very short dock).
+	renderLikes(show && visible.contains(QStringLiteral("tiktok")));
 	if (!show)
 		return;
 	// Slim pills: every platform on one row unless the dock is very narrow.

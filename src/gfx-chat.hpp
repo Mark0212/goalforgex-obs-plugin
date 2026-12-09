@@ -161,8 +161,10 @@ private:
 	// Viewers / uptime / title per platform + chatters and messages per minute.
 	void renderStats();
 	void renderStatCard(StatCard &c);
-	// TikTok likes line (total, likes a minute, latest likers) while TikTok is live.
-	void renderLikes();
+	// TikTok likes while TikTok is live. They show in the TikTok status card (renderStatCard); this
+	// separate line (total, likes a minute, latest likers) is the fallback for when that card is not
+	// on screen (inCard = false).
+	void renderLikes(bool inCard = false);
 	// Big cards (two lines) or the slim one-row Online / Offline pills (Settings → chatStatsCards).
 	void setCardLook(StatCard &c, bool big);
 	// Up to maxCols cards per row, only the platforms that are connected.
