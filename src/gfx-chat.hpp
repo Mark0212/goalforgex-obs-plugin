@@ -37,10 +37,12 @@ class GfxEmotePicker;
 
 namespace gfx {
 
-// A piece of a message: plain text, or an emote (name + image URL).
+// A piece of a message: plain text, an emote (name + image URL), or a Twitch
+// chat GIF (title + image URL) — drawn large on its own line, and played.
 struct ChatPart {
-	QString text;  // the text, or the emote's name
+	QString text;  // the text, or the emote's name / the GIF's title
 	QString image; // empty = plain text
+	bool gif = false;
 };
 
 // One chat line from GET /api/obs/chat (Twitch, Kick, YouTube, TikTok or Xive).
@@ -159,8 +161,10 @@ private:
 	// Viewers / uptime / title per platform + chatters and messages per minute.
 	void renderStats();
 	void renderStatCard(StatCard &c);
-	// TikTok likes line (total, likes a minute, latest likers) while TikTok is live.
-	void renderLikes();
+	// TikTok likes while TikTok is live. They show in the TikTok status card (renderStatCard); this
+	// separate line (total, likes a minute, latest likers) is the fallback for when that card is not
+	// on screen (inCard = false).
+	void renderLikes(bool inCard = false);
 	// Big cards (two lines) or the slim one-row Online / Offline pills (Settings → chatStatsCards).
 	void setCardLook(StatCard &c, bool big);
 	// Up to maxCols cards per row, only the platforms that are connected.
